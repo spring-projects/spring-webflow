@@ -1,13 +1,21 @@
 package org.springframework.binding.message;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import org.springframework.binding.expression.ExpressionParser;
+import org.springframework.binding.expression.ParserContext;
 import org.springframework.binding.expression.spel.SpringELExpressionParser;
+import org.springframework.binding.expression.support.SimpleParserContext;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.validation.DefaultMessageCodesResolver;
@@ -76,6 +84,19 @@ public class MessageContextErrorsTests {
 	}
 
 	@Test
+	public void testRejectValueWithUnparseableFieldDoesNotFail() {
+		MapModel model = new MapModel();
+		MessageContextErrors errors = new MessageContextErrors(context, "object", model,
+				new SpringELExpressionParser(new SpelExpressionParser()), new DefaultMessageCodesResolver(), null);
+
+		errors.rejectValue("entries[a b]", "foo");
+
+		Message msg = context.getAllMessages()[0];
+		assertEquals("entries[a b]", msg.getSource());
+		assertEquals(Severity.ERROR, msg.getSeverity());
+	}
+
+	@Test
 	public void testGlobalError() {
 		errors.rejectValue(null, "bar", new Object[] { "boop" }, null);
 		Message msg = context.getAllMessages()[0];
@@ -103,6 +124,26 @@ public class MessageContextErrorsTests {
 	}
 
 	@Test
+	public void testFieldParsedWithSimpleParserContext() {
+		List<ParserContext> contexts = new ArrayList<>();
+		ExpressionParser delegate = new SpringELExpressionParser(new SpelExpressionParser());
+		ExpressionParser recording = (expression, parserContext) -> {
+			contexts.add(parserContext);
+			return delegate.parseExpression(expression, parserContext);
+		};
+		MapModel model = new MapModel();
+		model.getEntries().put("a", null);
+		MessageContextErrors errors = new MessageContextErrors(
+				context, "object", model, recording, new DefaultMessageCodesResolver(), null);
+
+		errors.rejectValue("entries[a]", "foo");
+		errors.getFieldValue("entries[a]");
+
+		assertEquals(2, contexts.size());
+		contexts.forEach(c -> assertInstanceOf(SimpleParserContext.class, c));
+	}
+
+	@Test
 	public void testGetGlobalErrors() {
 
 	}
@@ -115,6 +156,16 @@ public class MessageContextErrorsTests {
 	@Test
 	public void testGetFieldValue() {
 
+	}
+
+
+	public static class MapModel {
+
+		private final Map<String, String> entries = new HashMap<>();
+
+		public Map<String, String> getEntries() {
+			return entries;
+		}
 	}
 
 }

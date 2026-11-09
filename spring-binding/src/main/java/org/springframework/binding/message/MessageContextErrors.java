@@ -19,12 +19,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.springframework.binding.expression.EvaluationException;
 import org.springframework.binding.expression.Expression;
 import org.springframework.binding.expression.ExpressionParser;
+import org.springframework.binding.expression.ParserException;
 import org.springframework.binding.expression.support.FluentParserContext;
+import org.springframework.binding.expression.support.SimpleParserContext;
 import org.springframework.binding.mapping.MappingResult;
 import org.springframework.binding.mapping.MappingResults;
 import org.springframework.binding.mapping.MappingResultsCriteria;
+import org.springframework.expression.ExpressionException;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.AbstractErrors;
 import org.springframework.validation.Errors;
@@ -82,8 +86,12 @@ public class MessageContextErrors extends AbstractErrors {
 		field = fixedField(field);
 		Class<?> fieldType;
 		if (StringUtils.hasLength(field) && (expressionParser != null)) {
-			FluentParserContext parserContext = new FluentParserContext().evaluate(boundObject.getClass());
-			fieldType = expressionParser.parseExpression(field, parserContext).getValueType(boundObject);
+			try {
+				fieldType = parseFieldExpression(field).getValueType(boundObject);
+			} catch (EvaluationException | ParserException | ExpressionException ex) {
+				// not resolvable as a plain property path, e.g. restricted access or an unusual map key
+				fieldType = null;
+			}
 		} else {
 			fieldType = null;
 		}
@@ -154,7 +162,7 @@ public class MessageContextErrors extends AbstractErrors {
 	// internal helpers
 
 	private Expression parseFieldExpression(String field) {
-		return expressionParser.parseExpression(field, new FluentParserContext().evaluate(boundObject.getClass()));
+		return expressionParser.parseExpression(field, new SimpleParserContext(boundObject.getClass()));
 	}
 
 	private static MessageCriteria GLOBAL_ERROR = message -> {
