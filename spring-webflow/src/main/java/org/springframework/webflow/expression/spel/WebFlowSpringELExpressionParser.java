@@ -17,6 +17,7 @@ package org.springframework.webflow.expression.spel;
 
 import org.springframework.binding.convert.ConversionService;
 import org.springframework.binding.expression.spel.SpringELExpressionParser;
+import org.springframework.context.expression.MapAccessor;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 
 /**
@@ -46,6 +47,9 @@ public class WebFlowSpringELExpressionParser extends SpringELExpressionParser {
 		addPropertyAccessor(new ScopeSearchingPropertyAccessor());
 		addPropertyAccessor(new BeanFactoryPropertyAccessor());
 		addPropertyAccessor(new ActionPropertyAccessor());
+
+		setDataBindingPropertyAccessorPredicate(accessor ->
+				(accessor instanceof MapAdaptablePropertyAccessor || accessor instanceof MapAccessor));
 	}
 
 }

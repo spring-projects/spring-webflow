@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import org.springframework.binding.convert.ConversionService;
 import org.springframework.binding.convert.service.DefaultConversionService;
@@ -61,7 +62,8 @@ public class SpringELExpressionParser implements ExpressionParser {
 		this.expressionParser = expressionParser;
 		this.propertyAccessors.add(new MapAccessor());
 		this.conversionService = conversionService;
-		this.simpleContextFactory = new SimpleEvaluationContextFactory(this.propertyAccessors, conversionService);
+		this.simpleContextFactory = new SimpleEvaluationContextFactory(
+				this.propertyAccessors, conversionService, accessor -> accessor instanceof MapAccessor);
 	}
 
 	public ConversionService getConversionService() {
@@ -70,7 +72,19 @@ public class SpringELExpressionParser implements ExpressionParser {
 
 	public void addPropertyAccessor(PropertyAccessor propertyAccessor) {
 		propertyAccessors.add(propertyAccessor);
+		simpleContextFactory.addPropertyAccessor(propertyAccessor);
 	}
+
+	/**
+	 * Set the filter that decides which of the registered
+	 * {@link #addPropertyAccessor(PropertyAccessor) propertyAccessors}
+	 * to use for data binding.
+	 * @since 2.5.3
+	 */
+	public void setDataBindingPropertyAccessorPredicate(Predicate<PropertyAccessor> filter) {
+		simpleContextFactory.setPropertyAccessorPredicate(filter);
+	}
+
 
 	public Expression parseExpression(String expression, ParserContext context) throws ParserException {
 
@@ -94,6 +108,8 @@ public class SpringELExpressionParser implements ExpressionParser {
 	 * {@link SimpleParserContext} is passed in, which is mainly the case when using
 	 * SpEL for data binding. In those scenarios, the configuration options are
 	 * limited to the use of property accessors and a ConversionService.
+	 * As of 2.5.3, the property accessors for that case are further restricted
+	 * through {@link #setDataBindingPropertyAccessorPredicate(Predicate)}.
 	 */
 	protected SpringELExpression createSpringELExpression(Map<String, Expression> expressionVars,
 			org.springframework.expression.Expression spelExpression, Class<?> expectedResultType,
