@@ -33,8 +33,6 @@ public class WebFlow1FlowUrlHandler implements FlowUrlHandler {
 
 	private static final String DEFAULT_URL_ENCODING_SCHEME = "UTF-8";
 
-	private String urlEncodingScheme = DEFAULT_URL_ENCODING_SCHEME;
-
 	public String getFlowExecutionKey(HttpServletRequest request) {
 		return request.getParameter("_flowExecutionKey");
 	}
@@ -45,7 +43,7 @@ public class WebFlow1FlowUrlHandler implements FlowUrlHandler {
 
 	public String createFlowExecutionUrl(String flowId, String flowExecutionKey, HttpServletRequest request) {
 		StringBuilder url = new StringBuilder();
-		url.append(request.getRequestURI());
+		url.append(getRequestUri(request));
 		url.append('?');
 		appendQueryParameter(url, "_flowId", flowId);
 		url.append('&');
@@ -55,7 +53,7 @@ public class WebFlow1FlowUrlHandler implements FlowUrlHandler {
 
 	public String createFlowDefinitionUrl(String flowId, AttributeMap<?> input, HttpServletRequest request) {
 		StringBuilder url = new StringBuilder();
-		url.append(request.getRequestURI());
+		url.append(getRequestUri(request));
 		url.append('?');
 		appendQueryParameter(url, "_flowId", flowId);
 		if (input != null && !input.isEmpty()) {
@@ -63,6 +61,15 @@ public class WebFlow1FlowUrlHandler implements FlowUrlHandler {
 			appendQueryParameters(url, input.asMap());
 		}
 		return url.toString();
+	}
+
+	private String getRequestUri(HttpServletRequest request) {
+		// the same logic also in DefaultFlowUrlHandler
+		String requestUri = request.getRequestURI();
+		while (requestUri.startsWith("//")) {
+			requestUri = requestUri.substring(1);
+		}
+		return requestUri;
 	}
 
 	private <T> void appendQueryParameters(StringBuilder url, Map<String, T> parameters) {
@@ -88,7 +95,7 @@ public class WebFlow1FlowUrlHandler implements FlowUrlHandler {
 
 	private String urlEncode(String value) {
 		try {
-			return URLEncoder.encode(String.valueOf(value), urlEncodingScheme);
+			return URLEncoder.encode(String.valueOf(value), DEFAULT_URL_ENCODING_SCHEME);
 		} catch (UnsupportedEncodingException e) {
 			throw new IllegalArgumentException("Cannot url encode " + value);
 		}

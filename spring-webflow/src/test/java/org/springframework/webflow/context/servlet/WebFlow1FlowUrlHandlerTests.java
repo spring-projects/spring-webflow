@@ -57,4 +57,18 @@ public class WebFlow1FlowUrlHandlerTests {
 		String url = urlHandler.createFlowExecutionUrl("bookHotel", "12345", request);
 		assertEquals("/springtravel/app/flows?_flowId=bookHotel&_flowExecutionKey=12345", url);
 	}
+
+	@Test
+	public void testCreateFlowExecutionUrlLeadingDoubleSlash() {
+		request.setRequestURI("//evil.example/");
+		String url = urlHandler.createFlowExecutionUrl("booking", "12345", request);
+		assertEquals("/evil.example/?_flowId=booking&_flowExecutionKey=12345", url);
+	}
+
+	@Test
+	public void testCreateFlowDefinitionUrlLeadingMultipleSlashes() {
+		request.setRequestURI("///evil.example/");
+		String url = urlHandler.createFlowDefinitionUrl("booking", null, request);
+		assertEquals("/evil.example/?_flowId=booking", url);
+	}
 }

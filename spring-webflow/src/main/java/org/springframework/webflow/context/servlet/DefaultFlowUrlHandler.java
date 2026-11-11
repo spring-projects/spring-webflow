@@ -104,7 +104,7 @@ public class DefaultFlowUrlHandler implements FlowUrlHandler {
 
 	public String createFlowExecutionUrl(String flowId, String flowExecutionKey, HttpServletRequest request) {
 		StringBuilder url = new StringBuilder();
-		url.append(request.getRequestURI());
+		url.append(getRequestUri(request));
 		url.append('?');
 		appendQueryParameter(url, FLOW_EXECUTION_KEY_PARAMETER, flowExecutionKey, getEncodingScheme(request));
 		return url.toString();
@@ -180,6 +180,15 @@ public class DefaultFlowUrlHandler implements FlowUrlHandler {
 	}
 
 	// internal helpers
+
+	private String getRequestUri(HttpServletRequest request) {
+		// the same logic also in WebFlow1FlowUrlHandler
+		String requestUri = request.getRequestURI();
+		while (requestUri.startsWith("//")) {
+			requestUri = requestUri.substring(1);
+		}
+		return requestUri;
+	}
 
 	private void appendQueryParameter(StringBuilder url, Object key, Object value, String encodingScheme) {
 		String encodedKey = encode(key, encodingScheme);

@@ -110,4 +110,18 @@ public class DefaultFlowUrlHandlerTests {
 		String url = urlHandler.createFlowExecutionUrl("foo", "12345", request);
 		assertEquals("/springtravel/app/foo?execution=12345", url);
 	}
+
+	@Test
+	public void testCreateFlowExecutionUrlLeadingDoubleSlash() {
+		request.setRequestURI("//evil.example/booking");
+		String url = urlHandler.createFlowExecutionUrl("booking", "12345", request);
+		assertEquals("/evil.example/booking?execution=12345", url);
+	}
+
+	@Test
+	public void testCreateFlowExecutionUrlLeadingMultipleSlashes() {
+		request.setRequestURI("///evil.example/booking");
+		String url = urlHandler.createFlowExecutionUrl("booking", "12345", request);
+		assertEquals("/evil.example/booking?execution=12345", url);
+	}
 }
