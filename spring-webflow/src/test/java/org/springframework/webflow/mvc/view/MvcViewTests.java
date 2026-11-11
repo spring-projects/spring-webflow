@@ -234,6 +234,31 @@ public class MvcViewTests {
 	}
 
 	@Test
+	public void testResumeEventModelBindingUnknownNestedProperty() {
+		MockRequestContext context = new MockRequestContext();
+		context.putRequestParameter("_eventId", "submit");
+		context.putRequestParameter("beanProperty.name", "foo");
+		context.putRequestParameter("beanProperty.bogus.name", "bar");
+		BindBean bindBean = new BindBean();
+		StaticExpression modelObject = new StaticExpression(bindBean);
+		modelObject.setExpressionString("bindBean");
+		context.getCurrentState().getAttributes().put("model", modelObject);
+		context.getFlowScope().put("bindBean", bindBean);
+		context.getMockExternalContext().setNativeContext(new MockServletContext());
+		context.getMockExternalContext().setNativeRequest(new MockHttpServletRequest());
+		context.getMockExternalContext().setNativeResponse(new MockHttpServletResponse());
+		context.getMockFlowExecutionContext().setKey(new MockFlowExecutionKey("c1v1"));
+		org.springframework.web.servlet.View mvcView = new MockView();
+		AbstractMvcView view = new MockMvcView(mvcView, context);
+		view.setExpressionParser(createExpressionParser());
+		view.processUserEvent();
+		assertTrue(view.hasFlowEvent());
+		assertEquals("submit", view.getFlowEvent().getId());
+		assertEquals("foo", bindBean.getBeanProperty().getName());
+		assertFalse(context.getMessageContext().hasErrorMessages());
+	}
+
+	@Test
 	public void testResumeEventBindingErrors() throws IOException {
 		MockRequestControlContext context = new MockRequestControlContext();
 		context.putRequestParameter("_eventId", "submit");

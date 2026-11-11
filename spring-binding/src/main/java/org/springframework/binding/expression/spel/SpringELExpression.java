@@ -132,7 +132,8 @@ public class SpringELExpression implements Expression {
 			}
 			expression.setValue(context, value);
 		} catch (SpelEvaluationException e) {
-			if (e.getMessageCode().equals(SpelMessage.PROPERTY_OR_FIELD_NOT_WRITABLE)) {
+			if (e.getMessageCode().equals(SpelMessage.PROPERTY_OR_FIELD_NOT_WRITABLE) ||
+					e.getMessageCode().equals(SpelMessage.PROPERTY_OR_FIELD_NOT_READABLE)) {
 				throw new PropertyNotFoundException(rootObject.getClass(), getExpressionString(), e);
 			}
 			if (e.getMessageCode().equals(SpelMessage.EXCEPTION_DURING_PROPERTY_WRITE)) {

@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.binding.convert.service.DefaultConversionService;
 import org.springframework.binding.expression.EvaluationException;
 import org.springframework.binding.expression.Expression;
+import org.springframework.binding.expression.PropertyNotFoundException;
 import org.springframework.binding.expression.support.FluentParserContext;
 import org.springframework.binding.expression.support.SimpleParserContext;
 import org.springframework.expression.EvaluationContext;
@@ -83,6 +84,17 @@ public class SpringELExpressionParserTests {
 		Expression expression = parser.parseExpression("name", new SimpleParserContext(TestBean.class));
 		expression.setValue(bean, "foo");
 		assertEquals("foo", bean.getName());
+	}
+
+	@Test
+	public void setValueWithUnknownNestedProperty() {
+		TestBean bean = new TestBean();
+
+		Expression expression = parser.parseExpression("bogus.name", new SimpleParserContext(TestBean.class));
+		assertThrows(PropertyNotFoundException.class, () -> expression.setValue(bean, "foo"));
+
+		Expression standardExpression = parser.parseExpression("bogus.name", new FluentParserContext());
+		assertThrows(PropertyNotFoundException.class, () -> standardExpression.setValue(bean, "foo"));
 	}
 
 	@Test
