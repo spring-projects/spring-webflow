@@ -1,6 +1,7 @@
 package org.springframework.binding.message;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.util.ArrayList;
@@ -9,11 +10,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.apache.el.ExpressionFactoryImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.binding.expression.ExpressionParser;
 import org.springframework.binding.expression.ParserContext;
+import org.springframework.binding.expression.el.ELExpressionParser;
 import org.springframework.binding.expression.spel.SpringELExpressionParser;
 import org.springframework.binding.expression.support.SimpleParserContext;
 import org.springframework.context.support.StaticMessageSource;
@@ -144,6 +147,21 @@ public class MessageContextErrorsTests {
 	}
 
 	@Test
+	public void testFieldNotEvaluatedWithUnifiedEl() {
+		TrackingModel model = new TrackingModel();
+		model.getEntries().put("a", "b");
+		ExpressionParser parser = new ELExpressionParser(new ExpressionFactoryImpl());
+		MessageContextErrors errors = new MessageContextErrors(
+				context, "object", model, parser, new DefaultMessageCodesResolver(), null);
+
+		errors.rejectValue("entries[self.track()]", "foo");
+		assertFalse(model.isTracked());
+		assertEquals("entries[self.track()]", context.getAllMessages()[0].getSource());
+
+		assertEquals("b", errors.getFieldValue("entries[a]"));
+	}
+
+	@Test
 	public void testGetGlobalErrors() {
 
 	}
@@ -158,6 +176,30 @@ public class MessageContextErrorsTests {
 
 	}
 
+
+	public static class TrackingModel {
+
+		private final Map<String, String> entries = new HashMap<>();
+
+		private boolean tracked;
+
+		public Map<String, String> getEntries() {
+			return entries;
+		}
+
+		public TrackingModel getSelf() {
+			return this;
+		}
+
+		public String track() {
+			this.tracked = true;
+			return "a";
+		}
+
+		public boolean isTracked() {
+			return tracked;
+		}
+	}
 
 	public static class MapModel {
 

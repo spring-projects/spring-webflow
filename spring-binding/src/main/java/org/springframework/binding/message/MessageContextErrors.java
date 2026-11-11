@@ -23,7 +23,8 @@ import org.springframework.binding.expression.EvaluationException;
 import org.springframework.binding.expression.Expression;
 import org.springframework.binding.expression.ExpressionParser;
 import org.springframework.binding.expression.ParserException;
-import org.springframework.binding.expression.support.FluentParserContext;
+import org.springframework.binding.expression.beanwrapper.BeanWrapperExpressionParser;
+import org.springframework.binding.expression.el.ELExpressionParser;
 import org.springframework.binding.expression.support.SimpleParserContext;
 import org.springframework.binding.mapping.MappingResult;
 import org.springframework.binding.mapping.MappingResults;
@@ -71,7 +72,7 @@ public class MessageContextErrors extends AbstractErrors {
 		this.messageContext = messageContext;
 		this.objectName = objectName;
 		this.boundObject = boundObject;
-		this.expressionParser = expressionParser;
+		this.expressionParser = initExpressionParser(expressionParser);
 		this.bindingErrorMessageCodesResolver = bindingErrorMessageCodesResolver;
 		this.mappingResults = mappingResults;
 	}
@@ -160,6 +161,16 @@ public class MessageContextErrors extends AbstractErrors {
 	}
 
 	// internal helpers
+
+	/**
+	 * Field names may come from validators, e.g. JSR-303 property paths with map
+	 * keys from the request, and must not be evaluated as unrestricted expressions.
+	 * Spring EL is used with a restricted context through {@link SimpleParserContext},
+	 * but Unified EL does not support that, so use bean property access instead.
+	 */
+	private static ExpressionParser initExpressionParser(ExpressionParser parser) {
+		return (parser instanceof ELExpressionParser ? new BeanWrapperExpressionParser() : parser);
+	}
 
 	private Expression parseFieldExpression(String field) {
 		return expressionParser.parseExpression(field, new SimpleParserContext(boundObject.getClass()));
