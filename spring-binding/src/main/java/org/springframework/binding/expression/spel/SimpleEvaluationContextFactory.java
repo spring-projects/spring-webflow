@@ -138,6 +138,7 @@ public class SimpleEvaluationContextFactory implements EvaluationContextFactory 
 		return SimpleEvaluationContext
 				.forPropertyAccessors(getAccessorsArray())
 				.withConversionService(conversionService.getDelegateConversionService())
+				.withAssignmentDisabled()
 				.withRootObject(rootObject)
 				.build();
 	}

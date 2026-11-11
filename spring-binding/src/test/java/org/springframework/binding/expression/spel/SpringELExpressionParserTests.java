@@ -25,6 +25,7 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 
 import static org.easymock.EasyMock.mock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -83,6 +84,19 @@ public class SpringELExpressionParserTests {
 
 		Expression expression = parser.parseExpression("name", new SimpleParserContext(TestBean.class));
 		expression.setValue(bean, "foo");
+		assertEquals("foo", bean.getName());
+	}
+
+	@Test
+	public void assignmentDisabledForDataBinding() {
+		TestBean bean = new TestBean();
+
+		Expression expression = parser.parseExpression("name = 'foo'", new SimpleParserContext(TestBean.class));
+		assertThrows(EvaluationException.class, () -> expression.getValue(bean));
+		assertNull(bean.getName());
+
+		Expression standardExpression = parser.parseExpression("name = 'foo'", new FluentParserContext());
+		standardExpression.getValue(bean);
 		assertEquals("foo", bean.getName());
 	}
 
