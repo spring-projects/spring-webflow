@@ -46,13 +46,21 @@ import org.springframework.binding.expression.ValueCoercionException;
  */
 public class BeanWrapperExpression implements Expression {
 
-	private String expression;
+	/**
+	 * The default limit for array and collection auto-growing, aligned with
+	 * {@code org.springframework.validation.DataBinder#DEFAULT_AUTO_GROW_COLLECTION_LIMIT}.
+	 * @since 2.5.3
+	 */
+	public static final int DEFAULT_AUTO_GROW_COLLECTION_LIMIT = 256;
 
-	private ConversionService conversionService;
+
+	private final String expression;
+
+	private final ConversionService conversionService;
 
 	private boolean autoGrowNestedPaths = false;
 
-	private int autoGrowCollectionLimit = Integer.MAX_VALUE;
+	private int autoGrowCollectionLimit = DEFAULT_AUTO_GROW_COLLECTION_LIMIT;
 
 
 	/**
@@ -79,7 +87,8 @@ public class BeanWrapperExpression implements Expression {
 
 	/**
 	 * Specify a limit for array and collection auto-growing.
-	 * <p>Default is unlimited on a plain BeanWrapper.
+	 * <p>Default is {@value #DEFAULT_AUTO_GROW_COLLECTION_LIMIT}, in contrast to
+	 * a plain BeanWrapper where it is unlimited.
 	 */
 	public void setAutoGrowCollectionLimit(int autoGrowCollectionLimit) {
 		this.autoGrowCollectionLimit = autoGrowCollectionLimit;

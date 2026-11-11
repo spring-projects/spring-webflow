@@ -37,7 +37,7 @@ public class BeanWrapperExpressionParser extends AbstractExpressionParser {
 
 	private boolean autoGrowNestedPaths = false;
 
-	private int autoGrowCollectionLimit = Integer.MAX_VALUE;
+	private int autoGrowCollectionLimit = BeanWrapperExpression.DEFAULT_AUTO_GROW_COLLECTION_LIMIT;
 
 	/**
 	 * Creates a new expression parser that uses a {@link DefaultConversionService} to perform type conversion.
@@ -87,7 +87,8 @@ public class BeanWrapperExpressionParser extends AbstractExpressionParser {
 
 	/**
 	 * Specify a limit for array and collection auto-growing.
-	 * <p>Default is unlimited on a plain BeanWrapper.
+	 * <p>Default is {@value BeanWrapperExpression#DEFAULT_AUTO_GROW_COLLECTION_LIMIT},
+	 * in contrast to a plain BeanWrapper where it is unlimited.
 	 */
 	public void setAutoGrowCollectionLimit(int autoGrowCollectionLimit) {
 		this.autoGrowCollectionLimit = autoGrowCollectionLimit;

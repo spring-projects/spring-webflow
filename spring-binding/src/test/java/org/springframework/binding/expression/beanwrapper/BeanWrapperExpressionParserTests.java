@@ -18,6 +18,7 @@ package org.springframework.binding.expression.beanwrapper;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.binding.convert.converters.StringToDate;
 import org.springframework.binding.convert.service.GenericConversionService;
+import org.springframework.binding.expression.EvaluationException;
 import org.springframework.binding.expression.Expression;
 import org.springframework.binding.expression.ParserException;
 import org.springframework.binding.expression.ValueCoercionException;
@@ -132,6 +134,30 @@ public class BeanWrapperExpressionParserTests {
 		} catch (ValueCoercionException ex) {
 			assertTrue(ex.getCause() instanceof TypeMismatchException);
 		}
+	}
+
+	@Test
+	public void testAutoGrowCollectionWithinDefaultLimit() {
+		parser.setAutoGrowNestedPaths(true);
+		Expression e = parser.parseExpression("list[10]", null);
+		e.setValue(bean, "x");
+		assertEquals(11, bean.getList().size());
+	}
+
+	@Test
+	public void testAutoGrowCollectionLimitDefault() {
+		parser.setAutoGrowNestedPaths(true);
+		Expression e = parser.parseExpression("list[256]", null);
+		assertThrows(EvaluationException.class, () -> e.setValue(bean, "x"));
+		assertTrue(bean.getList().isEmpty());
+	}
+
+	@Test
+	public void testAutoGrowCollectionLimitConfigured() {
+		parser.setAutoGrowNestedPaths(true);
+		parser.setAutoGrowCollectionLimit(1000);
+		parser.parseExpression("list[999]", null).setValue(bean, "x");
+		assertEquals(1000, bean.getList().size());
 	}
 
 }
