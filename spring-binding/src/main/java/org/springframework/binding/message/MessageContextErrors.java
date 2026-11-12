@@ -25,6 +25,7 @@ import org.springframework.binding.expression.ExpressionParser;
 import org.springframework.binding.expression.ParserException;
 import org.springframework.binding.expression.beanwrapper.BeanWrapperExpressionParser;
 import org.springframework.binding.expression.el.ELExpressionParser;
+import org.springframework.binding.expression.spel.SpringELExpressionParser;
 import org.springframework.binding.expression.support.SimpleParserContext;
 import org.springframework.binding.mapping.MappingResult;
 import org.springframework.binding.mapping.MappingResults;
@@ -44,6 +45,9 @@ import org.springframework.validation.ObjectError;
  * @author Keith Donald
  */
 public class MessageContextErrors extends AbstractErrors {
+
+	private static final String SPRING_FACES_PARSER_CLASS_NAME =
+			"org.springframework.faces.webflow.FacesSpringELExpressionParser";
 
 	private MessageContext messageContext;
 
@@ -169,7 +173,25 @@ public class MessageContextErrors extends AbstractErrors {
 	 * but Unified EL does not support that, so use bean property access instead.
 	 */
 	private static ExpressionParser initExpressionParser(ExpressionParser parser) {
-		return (parser instanceof ELExpressionParser ? new BeanWrapperExpressionParser() : parser);
+		return (isUnifiedElParser(parser) ? new BeanWrapperExpressionParser() : parser);
+	}
+
+	private static boolean isUnifiedElParser(ExpressionParser parser) {
+		return (parser != null &&
+				(parser instanceof ELExpressionParser || isFacesSpringELExpressionParser(parser)));
+	}
+
+	private static boolean isFacesSpringELExpressionParser(ExpressionParser parser) {
+		// this should be the case but check for completeness
+		for (Class<?> clazz = parser.getClass();
+			 clazz != null && !clazz.equals(SpringELExpressionParser.class);
+			 clazz = clazz.getSuperclass()) {
+
+			if (SPRING_FACES_PARSER_CLASS_NAME.equals(clazz.getName())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private Expression parseFieldExpression(String field) {
