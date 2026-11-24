@@ -28,4 +28,4 @@ changelog:
         - "rstoyanchev"
         - "snicoll"
   issues:
-    generate_links: true
+    generate_links: false

@@ -81,14 +81,27 @@ allprojects {
 				}
 			}
 		}
-		if (version.endsWith('SNAPSHOT')) {
-			maven {
-				url = "https://repo.spring.io/snapshot"
+		maven {
+			name "spring-commercial-release"
+			url System.env.COMMERCIAL_RELEASE_REPO_URL
+			credentials {
+				username System.env.COMMERCIAL_REPO_USERNAME
+				password System.env.COMMERCIAL_REPO_PASSWORD
 			}
 		}
-		// For Spring Framework 6 milestones
-		maven {
-			url = "https://repo.spring.io/milestone"
+		if (version.endsWith('-SNAPSHOT')) {
+			maven {
+				name "spring-commercial-snapshot"
+				url System.env.COMMERCIAL_SNAPSHOT_REPO_URL
+				credentials {
+					username System.env.COMMERCIAL_REPO_USERNAME
+					password System.env.COMMERCIAL_REPO_PASSWORD
+				}
+			}
+			maven {
+				name "spring-oss-snapshot"
+				url "https://repo.spring.io/snapshot/"
+			}
 		}
 	}
 	configurations.all {

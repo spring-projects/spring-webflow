@@ -2,16 +2,14 @@ name: CI
 on:
   push:
     branches:
-      - 'main'
-permissions:
-  contents: read
+      - 'main-internal'
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 jobs:
   ci:
     name: 'Java ${{ matrix.java.version}}'
-    if: ${{ github.repository == 'spring-projects/spring-webflow' }}
-    runs-on: ubuntu-latest
+    if: ${{ github.repository == 'spring-projects/spring-webflow-commercial' }}
+    runs-on: ${{ vars.UBUNTU_SMALL || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +38,10 @@ jobs:
         id: build
         uses: ./.github/actions/build
         with:
-          develocity-access-key: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
+          commercial-release-repository-url: ${{ vars.COMMERCIAL_RELEASE_REPO_URL }}
+          commercial-repository-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
+          commercial-repository-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+          commercial-snapshot-repository-url: ${{ vars.COMMERCIAL_SNAPSHOT_REPO_URL }}
           java-early-access: ${{ matrix.java.early-access || 'false' }}
           java-distribution: ${{ matrix.java.distribution }}
           java-toolchain: ${{ matrix.java.toolchain }}
