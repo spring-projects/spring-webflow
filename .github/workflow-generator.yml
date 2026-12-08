@@ -4,6 +4,9 @@ workflow:
       java:
         versions:
           primary: 17
+      maven-central:
+        blackhole: true
+        mirror: true
     workflows:
       release-train:
         build:
