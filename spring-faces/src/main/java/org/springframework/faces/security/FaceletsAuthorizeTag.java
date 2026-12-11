@@ -1,5 +1,5 @@
 /*
- * Copyright 2004-2023 the original author or authors.
+ * Copyright 2004-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -107,7 +107,7 @@ public class FaceletsAuthorizeTag extends AbstractAuthorizeTag {
 		boolean insertSeparator = false;
 		for (String role : roles) {
 			expression.append(insertSeparator ? " and " : "");
-			expression.append("hasRole('").append(role).append("')");
+			expression.append("hasRole('").append(escapeStringLiteral(role)).append("')");
 			insertSeparator = true;
 		}
 		return expression.toString();
@@ -120,10 +120,19 @@ public class FaceletsAuthorizeTag extends AbstractAuthorizeTag {
 		boolean insertSeparator = false;
 		for (String role : roles) {
 			expression.append(insertSeparator ? "," : "");
-			expression.append("'").append(role).append("'");
+			expression.append("'").append(escapeStringLiteral(role)).append("'");
 			insertSeparator = true;
 		}
 		return expression.append(")").toString();
+	}
+
+	/**
+	 * Escape a role name for use inside the Spring EL string literal it is appended to,
+	 * where a single quote is written twice. Without this a role name containing a quote
+	 * closes the literal and the rest of it is parsed as expression syntax.
+	 */
+	private static String escapeStringLiteral(String role) {
+		return role.replace("'", "''");
 	}
 
 	private String getAttributeValue(FaceletContext faceletContext, TagAttribute tagAttribute, boolean evaluate) {
