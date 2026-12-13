@@ -1,5 +1,5 @@
 /*
- * Copyright 2004-2020 the original author or authors.
+ * Copyright 2004-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -54,6 +54,11 @@ public class DefaultDocumentLoader implements DocumentLoader {
 	private static final String XSD_SCHEMA_LANGUAGE = "http://www.w3.org/2001/XMLSchema";
 
 	/**
+	 * Parser feature used to reject documents that declare a DOCTYPE.
+	 */
+	private static final String DISALLOW_DOCTYPE_DECL_FEATURE = "http://apache.org/xml/features/disallow-doctype-decl";
+
+	/**
 	 * Flag indicating if the XML document parser will perform schema validation.
 	 */
 	private boolean validating = true;
@@ -97,6 +102,7 @@ public class DefaultDocumentLoader implements DocumentLoader {
 			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 			factory.setValidating(isValidating());
 			factory.setNamespaceAware(true);
+			factory.setFeature(DISALLOW_DOCTYPE_DECL_FEATURE, true);
 			try {
 				factory.setAttribute(SCHEMA_LANGUAGE_ATTRIBUTE, XSD_SCHEMA_LANGUAGE);
 			} catch (IllegalArgumentException ex) {
